@@ -26,8 +26,8 @@ namespace Enemy {
 		ry = y[i];
 	}
 	void findNearest(float px, float py, uint8_t& bh_tar, uint8_t& bh_eid) {
-		float n_i = 0;
-		float n_eid = 0;
+		uint16_t n_i = 0;
+		uint16_t n_eid = 0;
 		float n_d2 = 10;
 		for (size_t i = 0; i < enm_count; i++)
 		{

@@ -19,6 +19,7 @@ namespace Player {
 	GLuint bf_lt[MAX_PL] = {};
 	uint8_t bh_tar[MAX_PL] = {};
 	uint8_t bh_eid[MAX_PL] = {};
+	float bh_s[MAX_PL] = {};
 
 	int sprite[MAX_PL] = {};
 
@@ -65,13 +66,18 @@ namespace Player {
 		bf_y[bf_count] = pl_y;
 		bf_dir[bf_count] = 192;
 		bf_lt[bf_count] = 30;
-
+		bh_tar[bf_count] = 0;
+		bh_eid[bf_count] = 0;
+		bh_s[bf_count] = 1;
 	}
 	void del_ptama(uint16_t i) {
 		bf_x[i] = bf_x[bf_count];
 		bf_y[i] = bf_y[bf_count];
 		bf_dir[i] = bf_dir[bf_count];
 		bf_lt[i] = bf_lt[bf_count];
+		bh_tar[i] = bh_tar[bf_count];
+		bh_eid[i] = bh_eid[bf_count];
+		bh_s[i] = bh_s[bf_count];
 		bf_count--;
 	}
 
@@ -145,6 +151,19 @@ void playerLoop() {
 				if (diff > 127)  diff -= 256;
 				if (diff < -128) diff += 256;
 
+				
+				int turn = abs(diff);
+				if (turn >= 10)
+				{
+					float slower = bh_s[i] - 0.025f;
+					bh_s[i] = 0.25f > slower ? 0.25f : slower;
+				}
+				else if (turn < 32)
+				{
+					float faster = bh_s[i] + 0.025f;
+					bh_s[i] = 1.0f < faster ? 1.0f : faster;
+				}
+
 				targetDir = bf_dir[i] + diff * 0.08;
 
 				if (targetDir >= 256)targetDir -= 256;
@@ -153,10 +172,13 @@ void playerLoop() {
 				bf_dir[i] = targetDir;
 			}
 		}
+		else {
+			bh_s[i] += .025;
+		}
 
 		//movement
-		bf_x[i] += n_cos(bf_dir[i]) * speed;
-		bf_y[i] += n_sin(bf_dir[i]) * -speed;
+		bf_x[i] += n_cos(bf_dir[i]) * bh_s[i] * time_step;
+		bf_y[i] += n_sin(bf_dir[i]) * -bh_s[i] * time_step;
 
 		//out of bounds
 		if (bf_x[i] > 1 || bf_y[i] > 1 || bf_x[i] < -1 || bf_y[i] < -1) {
