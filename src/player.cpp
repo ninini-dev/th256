@@ -68,7 +68,7 @@ namespace Player {
 		bf_lt[bf_count] = 30;
 		bh_tar[bf_count] = 0;
 		bh_eid[bf_count] = 0;
-		bh_s[bf_count] = 1;
+		bh_s[bf_count] = 0.5;
 	}
 	void del_ptama(uint16_t i) {
 		bf_x[i] = bf_x[bf_count];
@@ -153,15 +153,15 @@ void playerLoop() {
 
 				
 				int turn = abs(diff);
-				if (turn >= 10)
+				if (turn >= 32)
 				{
-					float slower = bh_s[i] - 0.025f;
-					bh_s[i] = 0.25f > slower ? 0.25f : slower;
+					float slower = bh_s[i] - 0.05f;
+					bh_s[i] = 0.5f > slower ? 0.5f : slower;
 				}
-				else if (turn < 32)
+				else if (turn < 11)
 				{
-					float faster = bh_s[i] + 0.025f;
-					bh_s[i] = 1.0f < faster ? 1.0f : faster;
+					float faster = bh_s[i] + 0.05f;
+					bh_s[i] = 2.0f < faster ? 2.0f : faster;
 				}
 
 				targetDir = bf_dir[i] + diff * 0.08;
