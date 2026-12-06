@@ -99,8 +99,8 @@ void BezierGUI() {
             );
         }
         else {
-            float& x_target = mv_path_cur == 0 ? stPos.x : mv_path_x[mv_path_cur - 1][3],
-                y_target = mv_path_cur == 0 ? stPos.y : mv_path_y[mv_path_cur - 1][3];
+            float &x_target = mv_path_cur == 0 ? stPos.x : mv_path_x[mv_path_cur - 1][3],
+                &y_target = mv_path_cur == 0 ? stPos.y : mv_path_y[mv_path_cur - 1][3];
             toGameCoord(
                 x_target,
                 y_target,
