@@ -9,6 +9,7 @@
 #include <own/player.h>
 #include <own/enemy.h>
 #include <own/glindex.h>
+#include <own/drop.h>
 
 using namespace std;
 using namespace glm;
@@ -31,6 +32,7 @@ bool gameLoop() {
 		bulletLoop();
 		playerLoop();
 		enemyLoop();
+		dropLoop();
 
 		//laserUpdate();
 

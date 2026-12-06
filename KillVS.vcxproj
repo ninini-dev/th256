@@ -140,6 +140,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\bullet.cpp" />
+    <ClCompile Include="src\drop.cpp" />
     <ClCompile Include="src\editor\enemy_editor.cpp" />
     <ClCompile Include="src\enemy.cpp" />
     <ClCompile Include="src\glad.c" />
@@ -163,9 +164,13 @@
   <ItemGroup>
     <ClInclude Include="include\editor\editor.h" />
     <ClInclude Include="include\own\bezier.h" />
+    <ClInclude Include="include\own\drop.h" />
     <ClInclude Include="include\own\enemy.h" />
     <ClInclude Include="include\own\nmath.h" />
     <ClInclude Include="include\own\player.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\Desktop\th17extracted\bullet\item.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

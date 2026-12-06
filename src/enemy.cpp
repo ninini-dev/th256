@@ -4,10 +4,11 @@
 #include <GLFW/glfw3.h>
 #include <own/random.h>
 #include <own/player.h>
+#include <own/drop.h>
 namespace Enemy {
 	float x[MAX_ENM] = {};
 	float y[MAX_ENM] = {};
-	float t[MAX_ENM] = {};
+	float mv_t[MAX_ENM] = {};
 	float p0x[MAX_ENM] = {};
 	float p0y[MAX_ENM] = {};
 	int mv[MAX_ENM] = {};
@@ -55,14 +56,12 @@ namespace Enemy {
 		glBindTexture(GL_TEXTURE_2D, SpriteRender::TEX_ENM);
 
 		int off = 16 * sizeof(GLfloat);
-		int size = (enm_count) * sizeof(GLfloat);
 		int offSize = MAX_BULLET * sizeof(GLfloat);
-		float one = 1, zero = 0, sub = -1;
 		//pos x
-		glBufferSubData(GL_ARRAY_BUFFER, off, size + sizeof(GLfloat), x);
+		glBufferSubData(GL_ARRAY_BUFFER, off, enm_count * sizeof(GLfloat), x);
 		//pos y
 		off += offSize;
-		glBufferSubData(GL_ARRAY_BUFFER, off, size + sizeof(GLfloat), y);
+		glBufferSubData(GL_ARRAY_BUFFER, off, enm_count * sizeof(GLfloat), y);
 		//dir
 		off += offSize;
 		GLuint uzero=0;
@@ -82,6 +81,7 @@ void new_enm() {
 	p0y[enm_count] = y[enm_count];
 	mv[enm_count] = 0;
 	mv_left[enm_count] = 2;
+	mv_t[enm_count] = 0;
 	sh_timer[enm_count] = 3;
 	hp[enm_count] = 10;
 	eid[enm_count]=next_eid++;
@@ -92,6 +92,7 @@ void new_enm() {
 	enm_count++;
 	
 }
+
 void del_enm(uint16_t i) {
 	enm_count--;
 	x[i] = x[enm_count];
@@ -100,11 +101,17 @@ void del_enm(uint16_t i) {
 	p0y[i] = p0y[enm_count];
 	mv[i] = mv[enm_count];
 	mv_left[i] = mv_left[enm_count];
+	mv_t[i] = mv_t[enm_count];
 	sh_timer[i] = sh_timer[enm_count];
 	hp[i] = hp[enm_count];
 	eid[i] = eid[enm_count];
 	eid[enm_count] = 0;
 	sprite[i] = sprite[enm_count];
+}
+
+void kill_enm(uint16_t i) {
+	new_drop(x[i], y[i]);
+	del_enm(i);
 }
 
 float calc_bez(float t, float p[3]) {
@@ -122,12 +129,12 @@ void enemyLoop() {
 	for (size_t i = 0; i < enm_count; )
 	{	
 		if (Player::collide(x[i], y[i], 0.3f, hp[i])) {
-			del_enm(i);
+			kill_enm(i);
 			continue;
 		}
 		//movement
-		t[i] += time_step / mv_path_t[mv[i]];
-		if (t[i]>=1) {
+		mv_t[i] += time_step / mv_path_t[mv[i]];
+		if (mv_t[i]>=1) {
 			mv_left[i]--;
 
 			if (mv_left[i] < 0) {
@@ -138,11 +145,11 @@ void enemyLoop() {
 			p0x[i] += mv_path_x[mv[i]][2];
 			p0y[i] += mv_path_y[mv[i]][2];
 			mv[i]++;
-			t[i] -= 1;
+			mv_t[i] -= 1;
 		}
 
-		x[i] = p0x[i] + calc_bez(t[i], mv_path_x[mv[i]]);
-		y[i] = p0y[i] + calc_bez(t[i], mv_path_y[mv[i]]);
+		x[i] = p0x[i] + calc_bez(mv_t[i], mv_path_x[mv[i]]);
+		y[i] = p0y[i] + calc_bez(mv_t[i], mv_path_y[mv[i]]);
 
 		if(frame==4)
 		sprite[i] = (sprite[i] & 0xFFFF) | ((((sprite[i] >> 16) + 1) & 3) << 16);//index|offset
