@@ -1,6 +1,6 @@
-//#include <imgui/imgui.h>
-//#include <imgui/imgui_impl_glfw.h>
-//#include <imgui/imgui_impl_opengl3.h>
+#include <imgui/imgui.h>
+#include <imgui/imgui_impl_glfw.h>
+#include <imgui/imgui_impl_opengl3.h>
 #include <own/glindex.h>
 #include <own/texture.h>
 #include <GLFW/glfw3.h>
@@ -146,7 +146,15 @@ void rendInit() {
 
 }
 
-
+void EditorStart() {
+	//IMGUI
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO(); (void)io;
+	ImGui::StyleColorsDark();
+	ImGui_ImplGlfw_InitForOpenGL(window, true);
+	ImGui_ImplOpenGL3_Init("#version 460");
+}
 
 void GLFWStart() {
 
@@ -162,39 +170,44 @@ void GLFWStart() {
 
 	rendInit();
 	glfwSwapBuffers(window);
-	/*
-	//IMGUI
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
-	ImGuiIO& io = ImGui::GetIO(); (void)io;
-	ImGui::StyleColorsDark();
-	ImGui_ImplGlfw_InitForOpenGL(window, true);
-	ImGui_ImplOpenGL3_Init("#version 460");
-	*/
+
+	EditorStart();
+}
+void EditorShutdown() {
+	ImGui_ImplOpenGL3_Shutdown();
+	ImGui_ImplGlfw_Shutdown();
+	ImGui::DestroyContext();
 }
 void GLFWShutdown() {
-	//ImGui_ImplOpenGL3_Shutdown();
-	//ImGui_ImplGlfw_Shutdown();
-	//ImGui::DestroyContext();
-
+	
 	glfwDestroyWindow(window);
 	glfwTerminate();
 }
+
+void EditorFrame() {
+	ImGui_ImplOpenGL3_NewFrame();
+	ImGui_ImplGlfw_NewFrame();
+	ImGui::NewFrame();
+}
+
 void GLFrame() {
 
 	glClearColor(.07f, .17f, .13f, 1);
 	glClear(GL_COLOR_BUFFER_BIT);
 
-	//ImGui_ImplOpenGL3_NewFrame();
-	//ImGui_ImplGlfw_NewFrame();
-	//ImGui::NewFrame();
+	EditorFrame();
 }
 #include <editor/editor.h>
 //ImGui::Text("Player Position: (%.2f, %.2f)", pl_x, pl_y);
+
+void EditorRend() {
+	ImGuiLoop();
+	ImGui::Render();
+	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
+
 void GLFWFrame() {
-	//ImGuiLoop();
-	//ImGui::Render();
-	//ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+	EditorRend();
 
 	glfwSwapBuffers(window);
 	glfwPollEvents();

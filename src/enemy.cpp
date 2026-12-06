@@ -5,10 +5,12 @@
 #include <own/random.h>
 #include <own/player.h>
 namespace Enemy {
+	float test_x = 0, test_y = 0;
 	float x[MAX_ENM] = {};
 	float y[MAX_ENM] = {};
 	float sh_timer[MAX_ENM] = {};
 	int hp[MAX_ENM] = {};
+	int sprite[MAX_ENM] = {};
 	uint8_t eid[MAX_ENM] = {};
 	uint16_t enm_count=0;
 	uint8_t next_eid=1;
@@ -57,15 +59,13 @@ namespace Enemy {
 		//pos y
 		off += offSize;
 		glBufferSubData(GL_ARRAY_BUFFER, off, size + sizeof(GLfloat), y);
-		//dir X
+		//dir
 		off += offSize;
-		glClearBufferSubData(GL_ARRAY_BUFFER, GL_R32F, off + sizeof(GLfloat), size, GL_RED, GL_FLOAT, &zero);
-		//dir Y
-		off += offSize;
-		glClearBufferSubData(GL_ARRAY_BUFFER, GL_R32F, off + sizeof(GLfloat), size, GL_RED, GL_FLOAT, &one);
+		GLuint uzero=0;
+		glClearBufferSubData(GL_ARRAY_BUFFER, GL_R32UI, off + sizeof(GLuint), enm_count * sizeof(GLuint), GL_RED_INTEGER, GL_UNSIGNED_INT, &uzero);
 		//sprite
 		off += offSize;
-		glBufferSubData(GL_ARRAY_BUFFER, off, sizeof(GLint), &one);
+		glBufferSubData(GL_ARRAY_BUFFER, off, enm_count * sizeof(GLint), sprite);
 		//draw
 		glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, enm_count);//IDK why (count+1) fails
 	}
@@ -73,10 +73,13 @@ namespace Enemy {
 using namespace Enemy;
 void new_enm() {
 	x[enm_count] = getRandomRange(-1,1);
-	y[enm_count] = getRandomRange(-1, 1);
+	y[enm_count] = getRandomRange(0, 1);
 	sh_timer[enm_count] = 3;
-	hp[enm_count] = 5;
+	hp[enm_count] = 10;
 	eid[enm_count]=next_eid++;
+	static bool cur_sprite = false;
+	cur_sprite = !cur_sprite;
+	sprite[enm_count] = cur_sprite;
 	if (next_eid == 0) next_eid = 1;
 	enm_count++;
 	
@@ -89,26 +92,34 @@ void del_enm(uint16_t i) {
 	hp[i] = hp[enm_count];
 	eid[i] = eid[enm_count];
 	eid[enm_count] = 0;
+	sprite[i] = sprite[enm_count];
 }
 void enemyLoop() {
-	static int frame = 8;
+	static int frame = 4;
 	frame--;
 	if (frame==0) {
-		if(enm_count<MAX_ENM) new_enm();
-		frame = 8;
+		if(enm_count<5) new_enm();
+		frame = 4;
 	}
 
 	for (size_t i = 0; i < enm_count; )
-	{
+	{	
 		if (Player::collide(x[i], y[i], 0.3f, hp[i])) {
 			del_enm(i);
 			continue;
 		}
+		if(frame==4)
+		sprite[i] = (sprite[i] & 0xFFFF) | ((((sprite[i] >> 16) + 1) & 3) << 16);//index|offset
+
 		sh_timer[i] --;
 		if (sh_timer[i] <= 0) {
 			sh_timer[i] = 31;
 			new_etama(x[i], y[i]);
 		}
+
+		x[i] = test_x;
+		y[i] = test_y;
+
 		i++;
 	}
 

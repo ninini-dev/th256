@@ -9,5 +9,7 @@ namespace Enemy {
 	extern bool isAlive(uint8_t i, uint8_t eid);
 	extern void findNearest(float x, float y, uint8_t& bh_tar, uint8_t& bh_eid);
 	extern void getPos(float& rx, float& ry, int i);
+
+	extern float test_x,test_y;
 } 
 void enemyLoop();
