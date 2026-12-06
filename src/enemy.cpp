@@ -5,9 +5,13 @@
 #include <own/random.h>
 #include <own/player.h>
 namespace Enemy {
-	float test_x = 0, test_y = 0;
 	float x[MAX_ENM] = {};
 	float y[MAX_ENM] = {};
+	float t[MAX_ENM] = {};
+	float p0x[MAX_ENM] = {};
+	float p0y[MAX_ENM] = {};
+	int mv[MAX_ENM] = {};
+	int mv_left[MAX_ENM] = {};
 	float sh_timer[MAX_ENM] = {};
 	int hp[MAX_ENM] = {};
 	int sprite[MAX_ENM] = {};
@@ -74,6 +78,10 @@ using namespace Enemy;
 void new_enm() {
 	x[enm_count] = getRandomRange(-1,1);
 	y[enm_count] = getRandomRange(0, 1);
+	p0x[enm_count] = x[enm_count];
+	p0y[enm_count] = y[enm_count];
+	mv[enm_count] = 0;
+	mv_left[enm_count] = 2;
 	sh_timer[enm_count] = 3;
 	hp[enm_count] = 10;
 	eid[enm_count]=next_eid++;
@@ -88,11 +96,20 @@ void del_enm(uint16_t i) {
 	enm_count--;
 	x[i] = x[enm_count];
 	y[i] = y[enm_count];
+	p0x[i] = p0x[enm_count];
+	p0y[i] = p0y[enm_count];
+	mv[i] = mv[enm_count];
+	mv_left[i] = mv_left[enm_count];
 	sh_timer[i] = sh_timer[enm_count];
 	hp[i] = hp[enm_count];
 	eid[i] = eid[enm_count];
 	eid[enm_count] = 0;
 	sprite[i] = sprite[enm_count];
+}
+
+float calc_bez(float t, float p[3]) {
+	float c = 1 - t;
+	return 0 * c * c * c + p[0] * c * c * t * 3.f + p[1] * c * t * t * 3.f + p[2] * t * t * t;
 }
 void enemyLoop() {
 	static int frame = 4;
@@ -108,6 +125,25 @@ void enemyLoop() {
 			del_enm(i);
 			continue;
 		}
+		//movement
+		t[i] += time_step / mv_path_t[mv[i]];
+		if (t[i]>=1) {
+			mv_left[i]--;
+
+			if (mv_left[i] < 0) {
+				del_enm(i);
+				continue;
+			}
+
+			p0x[i] += mv_path_x[mv[i]][2];
+			p0y[i] += mv_path_y[mv[i]][2];
+			mv[i]++;
+			t[i] -= 1;
+		}
+
+		x[i] = p0x[i] + calc_bez(t[i], mv_path_x[mv[i]]);
+		y[i] = p0y[i] + calc_bez(t[i], mv_path_y[mv[i]]);
+
 		if(frame==4)
 		sprite[i] = (sprite[i] & 0xFFFF) | ((((sprite[i] >> 16) + 1) & 3) << 16);//index|offset
 
@@ -116,9 +152,6 @@ void enemyLoop() {
 			sh_timer[i] = 31;
 			new_etama(x[i], y[i]);
 		}
-
-		x[i] = test_x;
-		y[i] = test_y;
 
 		i++;
 	}

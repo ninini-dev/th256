@@ -10,6 +10,8 @@ namespace Enemy {
 	extern void findNearest(float x, float y, uint8_t& bh_tar, uint8_t& bh_eid);
 	extern void getPos(float& rx, float& ry, int i);
 
-	extern float test_x,test_y;
+	extern float mv_path_x[64][3];
+	extern float mv_path_y[64][3];
+	extern float mv_path_t[64];
 } 
 void enemyLoop();
