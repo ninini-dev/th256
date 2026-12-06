@@ -58,11 +58,18 @@ void BezierGUI() {
     // Convertir los puntos del juego a pantalla
     ImVec2 gui_pts[4];
 
-    gui_pts[0] = toGUICoord(0,0,ds);
+    float& x_target = mv_path_cur == 0 ? stPos.x : mv_path_x[mv_path_cur - 1][2],
+        & y_target = mv_path_cur == 0 ? stPos.y : mv_path_y[mv_path_cur - 1][2];
+    gui_pts[0] = toGUICoord(
+        x_target,
+        y_target,
+        ds
+    );
+
     for (int i = 1; i < 4; i++) {
         gui_pts[i] = toGUICoord(
-            mv_path_x[mv_path_cur][i],
-            mv_path_y[mv_path_cur][i],
+            mv_path_x[mv_path_cur][i-1],
+            mv_path_y[mv_path_cur][i-1],
             ds
         );
     }
@@ -85,22 +92,23 @@ void BezierGUI() {
     if (ImGui::IsMouseDown(ImGuiMouseButton_Left) && active_point != -1) {
         if (active_point != 0) {
             toGameCoord(
-                mv_path_x[mv_path_cur][active_point],
-                mv_path_y[mv_path_cur][active_point],
+                mv_path_x[mv_path_cur][active_point-1],
+                mv_path_y[mv_path_cur][active_point-1],
                 mouse_pos,
                 ds
             );
 
             // Actualizar la posición en pantalla
             gui_pts[active_point] = toGUICoord(
-                mv_path_x[mv_path_cur][active_point],
-                mv_path_y[mv_path_cur][active_point],
+                mv_path_x[mv_path_cur][active_point-1],
+                mv_path_y[mv_path_cur][active_point-1],
                 ds
             );
         }
         else {
-            float &x_target = mv_path_cur == 0 ? stPos.x : mv_path_x[mv_path_cur - 1][3],
-                &y_target = mv_path_cur == 0 ? stPos.y : mv_path_y[mv_path_cur - 1][3];
+            float &x_target = mv_path_cur == 0 ? stPos.x : mv_path_x[mv_path_cur - 1][2],
+                &y_target = mv_path_cur == 0 ? stPos.y : mv_path_y[mv_path_cur - 1][2];
+
             toGameCoord(
                 x_target,
                 y_target,
@@ -128,8 +136,8 @@ void BezierGUI() {
         for (size_t j = 1; j < 4; j++)
         {
             gui_pts[j] = toGUICoord(
-                mv_path_x[i][j] + prevStPos.x,
-                mv_path_y[i][j] + prevStPos.y,
+                mv_path_x[i][j-1] + prevStPos.x,
+                mv_path_y[i][j-1] + prevStPos.y,
                 ds
             );
         }
@@ -171,8 +179,8 @@ void BezierGUI() {
             4.0f
         );
         prevStPos = ImVec2(
-            prevStPos.x + mv_path_x[i][3],
-            prevStPos.y + mv_path_y[i][3]
+            prevStPos.x + mv_path_x[i][2],
+            prevStPos.y + mv_path_y[i][2]
         );
     }
     
