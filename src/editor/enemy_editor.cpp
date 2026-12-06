@@ -58,18 +58,19 @@ void BezierGUI() {
     // Convertir los puntos del juego a pantalla
     ImVec2 gui_pts[4];
 
-    float& x_target = mv_path_cur == 0 ? stPos.x : mv_path_x[mv_path_cur - 1][2],
-        & y_target = mv_path_cur == 0 ? stPos.y : mv_path_y[mv_path_cur - 1][2];
-    gui_pts[0] = toGUICoord(
-        x_target,
-        y_target,
-        ds
-    );
+    ImVec2 p0 = stPos;
+
+    for (int i = mv_path_init; i < mv_path_cur; i++) {
+        p0.x += mv_path_x[i][2];
+        p0.y += mv_path_y[i][2];
+    }
+
+    gui_pts[0] = toGUICoord(p0.x, p0.y, ds);
 
     for (int i = 1; i < 4; i++) {
         gui_pts[i] = toGUICoord(
-            mv_path_x[mv_path_cur][i-1],
-            mv_path_y[mv_path_cur][i-1],
+            p0.x + mv_path_x[mv_path_cur][i - 1],
+            p0.y + mv_path_y[mv_path_cur][i - 1],
             ds
         );
     }
@@ -91,37 +92,27 @@ void BezierGUI() {
 
     if (ImGui::IsMouseDown(ImGuiMouseButton_Left) && active_point != -1) {
         if (active_point != 0) {
-            toGameCoord(
-                mv_path_x[mv_path_cur][active_point-1],
-                mv_path_y[mv_path_cur][active_point-1],
-                mouse_pos,
-                ds
-            );
+            float x = p0.x;
+            float y = p0.y;
 
-            // Actualizar la posición en pantalla
-            gui_pts[active_point] = toGUICoord(
-                mv_path_x[mv_path_cur][active_point-1],
-                mv_path_y[mv_path_cur][active_point-1],
-                ds
-            );
+            toGameCoord(x, y, mouse_pos, ds);
+
+            mv_path_x[mv_path_cur][active_point - 1] = x - p0.x;
+            mv_path_y[mv_path_cur][active_point - 1] = y - p0.y;
         }
         else {
-            float &x_target = mv_path_cur == 0 ? stPos.x : mv_path_x[mv_path_cur - 1][2],
-                &y_target = mv_path_cur == 0 ? stPos.y : mv_path_y[mv_path_cur - 1][2];
+            toGameCoord(p0.x, p0.y, mouse_pos, ds);
 
-            toGameCoord(
-                x_target,
-                y_target,
-                mouse_pos,
-                ds
-            );
+            if (mv_path_cur == 0) {
+                stPos = p0;
+            }
+            else {
+                mv_path_x[mv_path_cur - 1][2] =
+                    p0.x - (p0.x - mv_path_x[mv_path_cur - 1][2]);
 
-            // Actualizar la posición en pantalla
-            gui_pts[active_point] = toGUICoord(
-                x_target,
-                y_target,
-                ds
-            );
+                mv_path_y[mv_path_cur - 1][2] =
+                    p0.y - (p0.y - mv_path_y[mv_path_cur - 1][2]);
+            }
         }
     }
 
