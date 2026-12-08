@@ -19,6 +19,7 @@ namespace Enemy {
 	uint8_t eid[MAX_ENM] = {};
 	uint16_t enm_count=0;
 	uint8_t next_eid=1;
+	uint16_t drop[MAX_ENM] = {};
 
 	static const GLfloat u_sprite[128]{
 	0,	0.9375,0.09375,0.0625,
@@ -85,6 +86,7 @@ void new_enm() {
 	sh_timer[enm_count] = 3;
 	hp[enm_count] = 10;
 	eid[enm_count]=next_eid++;
+	drop[enm_count] = 0;
 	static bool cur_sprite = false;
 	cur_sprite = !cur_sprite;
 	sprite[enm_count] = cur_sprite;
@@ -107,10 +109,11 @@ void del_enm(uint16_t i) {
 	eid[i] = eid[enm_count];
 	eid[enm_count] = 0;
 	sprite[i] = sprite[enm_count];
+	drop[i] = drop[enm_count];
 }
 
 void kill_enm(uint16_t i) {
-	new_drop(x[i], y[i]);
+	drop_items(x[i], y[i],0);
 	del_enm(i);
 }
 

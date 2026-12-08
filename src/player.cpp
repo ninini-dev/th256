@@ -5,6 +5,7 @@
 #include <own/input.h>
 #include <iostream>
 #include <own/nmath.h>
+#include <own/drop.h>
 float pl_x = 0;
 float pl_y = -0.9;
 bool pl_keys[1024] = {};
@@ -116,6 +117,7 @@ using namespace Player;
 #include <iostream>
 void playerLoop() {
 	memset(bf_col_size, 0, sizeof(bf_col_size));
+
 	float speed = time_step * 2;
 	static int frame = 8;
 	frame--;

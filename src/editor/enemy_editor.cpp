@@ -208,9 +208,6 @@ void BezierGUI() {
         );
     }
 
-    // Mouse en coordenadas del juego
-    toGameCoord(pl_x, pl_y, mouse_pos, ds);
-
     static float editor_time = 0;
     editor_time += 1.0 / 60.0/mv_path_t[mv_path_anim];
 

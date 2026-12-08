@@ -1,17 +1,19 @@
 #include <own/glindex.h>
 #include <own/player.h>
+#include <own/drop.h>
+#include <own/random.h>
 namespace Drop {
 	float x[MAX_DROP] = {};
 	float y[MAX_DROP] = {};
 	GLuint d[MAX_DROP] = {};
 	float g[MAX_DROP] = {};
-	float s[MAX_DROP] = {0};
+	int s[MAX_DROP] = {0};
 	bool c[MAX_DROP] = {};
 	int count = 0;
 
 	static const GLfloat u_sprite[128]{
 	6.0/8.0,.75,1.0 / 16.0,.25,
-	0,	0.75,0.09375,0.0625,
+	6.5 / 8.0,.75,1.0 / 16.0,.25
 	};
 
 	void render() {
@@ -36,12 +38,32 @@ namespace Drop {
 	}
 }
 using namespace Drop;
-void new_drop(float px, float py) {
+
+DropData drop_list[512] = {
+	{0,10,0,0.0,.1f}
+};
+
+void drop_items(uint16_t id, float px, float py) {
+	DropData* d;
+	do
+	{
+		d = &drop_list[id];
+		for (size_t i = 0; i < d->amount; i++) {
+			float dx, dy,r;
+			getRandomDirection(dx,dy);
+			r = getRandomRange(d->rMin, d->rMax);
+			new_drop(px + dx*r , py + dy*r, d->type);
+		}
+		id++;
+	} while (d->left != 0);
+}
+
+void new_drop(float px, float py, int type) {
 	x[count] = px;
 	y[count] = py;
 	g[count] = 1;
 	d[count] = 0;
-	s[count] = 0;
+	s[count] = type;
 	c[count] = 0;
 	count++;
 }
@@ -73,18 +95,20 @@ int move_towards_player(int i, float speed)
 
 	return dx * dx + dy * dy < .05f*.05f;
 }
-
 void dropLoop() {
 	//if (count < 1)new_drop(0,0.6);
 	for (size_t i = 0; i < count; )
 	{
-		y[i] += time_step * g[i];
-		float dx = x[i] - pl_x;
-		float dy = y[i] - pl_y;
-		if (dx*dx+dy*dy < .2f * .2f) {
-			c[i] = true;
-		}
 		if (!c[i]) {
+			float dx = x[i] - pl_x;
+			float dy = y[i] - pl_y;
+			if (pl_y > 0.8 || dx * dx + dy * dy < .2f * .2f) {
+				c[i] = true;
+				s[i] = 1;
+				continue;
+			}
+
+			y[i] += time_step * g[i];
 			if (y[i] < -1.1) {
 				del_drop(i);
 				continue;
@@ -98,7 +122,7 @@ void dropLoop() {
 			}
 		}
 		else
-			if (move_towards_player(i, 2)) {
+			if (move_towards_player(i, 3)) {
 				del_drop(i);
 				continue;
 			}
